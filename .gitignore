@@ -1,0 +1,41 @@
+# Secrets and local config
+.env
+.env.*
+!.env.example
+
+# Local gopost state
+.gopost/
+
+# Go build/test output
+.gocache/
+bin/
+dist/
+build/
+coverage.out
+*.test
+*.prof
+
+# Local binaries
+gopost
+linkedin-bot
+
+# Generated screenshots and media
+screenshots/
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+
+# Logs and temporary files
+*.log
+tmp/
+temp/
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
