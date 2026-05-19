@@ -45,6 +45,7 @@ func TviewCli(env *config.Env, logr *slog.Logger) error {
 	searchProjectScreen := pageviews.BuildSearchProjectScreen(app, pages, appState)
 	analyzingProjectScreen := pageviews.BuildAnalyzingProjectScreen(pages, appState)
 	generatingScreen := pageviews.BuildGeneratingScreen(app, pages, env, appState)
+	selectScreenshotsScreen := pageviews.BuildSelectScreenshotsScreen(app, pages, appState)
 	publishConfirmScreen := pageviews.BuildPublishConfirmScreen(pages, appState)
 	publishingScreen := pageviews.BuildPublishingScreen(app, pages, appState)
 	publishSuccessScreen := pageviews.BuildPublishSuccessScreen(app, pages, appState)
@@ -57,6 +58,7 @@ func TviewCli(env *config.Env, logr *slog.Logger) error {
 	pages.AddPage("search-project", searchProjectScreen, true, false)
 	pages.AddPage("analyzing-project", analyzingProjectScreen, true, false)
 	pages.AddPage("generating", generatingScreen, true, false)
+	pages.AddPage("select-screenshots", selectScreenshotsScreen, true, false)
 	pages.AddPage("publish-confirm", publishConfirmScreen, true, false)
 	pages.AddPage("publishing", publishingScreen, true, false)
 	pages.AddPage("publish-success", publishSuccessScreen, true, false)
@@ -76,6 +78,8 @@ func TviewCli(env *config.Env, logr *slog.Logger) error {
 			pageviews.SetAnalyzingProject(app, appState)
 		case "generating":
 			pageviews.SetGenerating(app, env, appState)
+		case "select-screenshots":
+			pageviews.SetSelectScreenshots(appState)
 		case "publish-confirm":
 			pageviews.SetPublishConfirm(appState)
 		case "publishing":
@@ -88,7 +92,7 @@ func TviewCli(env *config.Env, logr *slog.Logger) error {
 	app.SetInputCapture(func(event *tcell.EventKey) *tcell.EventKey {
 		switch event.Key() {
 		case tcell.KeyEscape:
-			if currentPage == "publishing" {
+			if currentPage == "publishing" || currentPage == "publish-confirm" || currentPage == "select-screenshots" {
 				return event
 			}
 			app.Stop()

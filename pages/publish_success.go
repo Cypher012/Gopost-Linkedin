@@ -23,9 +23,7 @@ func BuildPublishSuccessScreen(app *tview.Application, pages *tview.Pages, appSt
 		switch event.Rune() {
 		case 'n':
 			appState.GeneratedDraft = ""
-			appState.ScreenshotCandidates = nil
-			appState.SelectedScreenshots = nil
-			appState.RenderedScreenshots = nil
+			appState.SelectedImagePaths = nil
 			pages.SwitchToPage("select-project")
 			return nil
 		case 'h':

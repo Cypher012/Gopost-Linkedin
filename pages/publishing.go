@@ -5,6 +5,7 @@ import (
 	"linkedin-bot/publisher"
 	"linkedin-bot/state"
 	"os"
+	"path/filepath"
 	"strings"
 	"sync/atomic"
 	"time"
@@ -90,7 +91,7 @@ func startPublishing(app *tview.Application, pages *tview.Pages, appState *state
 			return
 		}
 
-		imagePaths := renderedImagePaths(appState.RenderedScreenshots)
+		imagePaths := selectedImagePaths(appState)
 		assets := []string{}
 
 		for index, imagePath := range imagePaths {
@@ -121,7 +122,7 @@ func startPublishing(app *tview.Application, pages *tview.Pages, appState *state
 		}
 
 		markSeriesPosted(appState, postID)
-		cleanupRenderedScreenshots(appState)
+		cleanupPublishedScreenshots(appState, imagePaths)
 		setPublishingStep(app, appState, runID, "✓ posted successfully")
 
 		app.QueueUpdateDraw(func() {
@@ -133,11 +134,11 @@ func startPublishing(app *tview.Application, pages *tview.Pages, appState *state
 	}()
 }
 
-func renderedImagePaths(rendered []state.RenderedScreenshot) []string {
+func selectedImagePaths(appState *state.AppState) []string {
 	paths := []string{}
-	for _, item := range rendered {
-		if strings.TrimSpace(item.ImagePath) != "" {
-			paths = append(paths, item.ImagePath)
+	for _, path := range appState.SelectedImagePaths {
+		if strings.TrimSpace(path) != "" {
+			paths = append(paths, path)
 		}
 	}
 
@@ -157,14 +158,29 @@ func markSeriesPosted(appState *state.AppState, postID string) {
 	_ = state.SaveSeries(appState.SelectedSeries)
 }
 
-func cleanupRenderedScreenshots(appState *state.AppState) {
-	for _, imagePath := range renderedImagePaths(appState.RenderedScreenshots) {
-		_ = os.Remove(imagePath)
+func cleanupPublishedScreenshots(appState *state.AppState, imagePaths []string) {
+	for _, imagePath := range imagePaths {
+		if isGopostScreenshot(imagePath) {
+			_ = os.Remove(imagePath)
+		}
 	}
 
-	appState.RenderedScreenshots = nil
-	appState.SelectedScreenshots = nil
-	appState.ScreenshotCandidates = nil
+	appState.SelectedImagePaths = nil
+}
+
+func isGopostScreenshot(path string) bool {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return false
+	}
+
+	screenshotDir := filepath.Join(home, ".gopost", "screenshots")
+	rel, err := filepath.Rel(screenshotDir, path)
+	if err != nil {
+		return false
+	}
+
+	return rel != "." && !strings.HasPrefix(rel, "..")
 }
 
 func setPublishingStep(app *tview.Application, appState *state.AppState, runID int64, step string) {

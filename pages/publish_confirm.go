@@ -57,7 +57,7 @@ func BuildPublishConfirmScreen(pages *tview.Pages, appState *state.AppState) tvi
 			return nil
 		}
 		if event.Rune() == 'b' || event.Key() == tcell.KeyEsc {
-			pages.SwitchToPage("generating")
+			pages.SwitchToPage("select-screenshots")
 			return nil
 		}
 
@@ -82,7 +82,7 @@ func buildPublishConfirmCard(appState *state.AppState, meta, post, action tview.
 }
 
 func publishConfirmMetaText(appState *state.AppState) string {
-	imageCount := len(renderedImagePaths(appState.RenderedScreenshots))
+	imageCount := len(appState.SelectedImagePaths)
 	var b strings.Builder
 
 	fmt.Fprintf(&b, "Ready to publish to LinkedIn.\n")
@@ -90,11 +90,11 @@ func publishConfirmMetaText(appState *state.AppState) string {
 
 	if imageCount > 0 {
 		b.WriteString("Screenshots:\n")
-		for index, image := range appState.RenderedScreenshots {
-			if strings.TrimSpace(image.ImagePath) == "" {
+		for index, imagePath := range appState.SelectedImagePaths {
+			if strings.TrimSpace(imagePath) == "" {
 				continue
 			}
-			fmt.Fprintf(&b, "  %d. %s:%d-%d\n", index+1, image.File, image.StartLine, image.EndLine)
+			fmt.Fprintf(&b, "  %d. %s\n", index+1, displayPath(imagePath))
 		}
 	}
 

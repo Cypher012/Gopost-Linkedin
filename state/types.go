@@ -12,37 +12,8 @@ type AppState struct {
 	ClarificationAnswers   []string
 	GeneratedDraft         string
 
-	ScreenshotCandidates []ScreenshotCandidate
-	SelectedScreenshots  []SelectedScreenshot
-	RenderedScreenshots  []RenderedScreenshot
-	PublishedPostID      string
-}
-
-type ScreenshotCandidate struct {
-	ID        string `json:"id"`
-	File      string `json:"file"`
-	StartLine int    `json:"start_line"`
-	EndLine   int    `json:"end_line"`
-	Language  string `json:"language"`
-	Source    string `json:"source"` // "changed_hunk", "code_block_fallback", "representative"
-	Summary   string `json:"summary"`
-	Snippet   string `json:"snippet"`
-}
-
-type SelectedScreenshot struct {
-	CandidateID string `json:"candidate_id"`
-	Priority    int    `json:"priority"`
-	Caption     string `json:"caption"`
-	Reason      string `json:"reason"`
-}
-
-type RenderedScreenshot struct {
-	CandidateID string
-	File        string
-	StartLine   int
-	EndLine     int
-	ImagePath   string
-	Caption     string
+	SelectedImagePaths []string
+	PublishedPostID    string
 }
 
 type AnalysisFile struct {
